@@ -1,9 +1,16 @@
-// EntryCard.jsx — one entry, as it appears on the homepage. Yours to write.
-//
-// The marker below names a requirement from README.md, so the brief, your
-// Issues, the agent and this file all use the same words. Nothing reads it.
+function EntryCard({ entry, onClick }) {
+  return (
+    <div
+      onClick={onClick}
+      className="bg-white rounded shadow cursor-pointer hover:shadow-lg overflow-hidden"
+    >
+      <img src={entry.imageUrl} alt={entry.title} className="w-full h-48 object-cover" />
+      <div className="p-4">
+        <p className="text-sm text-gray-500">{entry.date}</p>
+        <h2 className="text-lg font-semibold">{entry.title}</h2>
+      </div>
+    </div>
+  )
+}
 
-// FR013 — Card layout.
-// A single diary entry rendered as a card: its preview image, its date and its
-// title. Clicking it is what opens the detail modal (FR014), so this component
-// needs some way to say it was clicked.
+export default EntryCard
