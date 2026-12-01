@@ -1,26 +1,66 @@
-// App.jsx — the top of your component tree, and yours to write.
-//
-// The markers below name requirements from README.md. They are here so the
-// brief, your Issues, the agent and this file all use the same words for the
-// same thing — nothing reads them, and you can move or delete them once the
-// code they name exists.
-//
-// What lives here is your decision. The suggested tree in the README puts the
-// entries, the selected entry and the modal flags in this file; that is one
-// answer, not the answer.
+import { useState, useEffect } from 'react'
+import Header from './components/Header'
+import EntryList from './components/EntryList'
+import AddEntryModal from './components/AddEntryModal'
+import ViewEntryModal from './components/ViewEntryModal'
 
-// FR006 — Add Entry button.
-// Something on the page opens the entry-creation modal, and whether that modal
-// is open is held in state rather than in the DOM.
+const STORAGE_KEY = 'diaryEntries'
 
-// FR012 — Load entries on startup.
-// When the app first mounts, the entries already in localStorage are read and
-// rendered. A refresh should show the same diary, not an empty one.
+function App() {
+  const [entries, setEntries] = useState([])
+  const [selectedEntry, setSelectedEntry] = useState(null)
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [showViewModal, setShowViewModal] = useState(false)
 
-export default function App() {
+  // Load entries from localStorage when the app first mounts
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored) {
+      setEntries(JSON.parse(stored))
+    }
+  }, [])
+
+  // Returns false if an entry for that date already exists
+  function addEntry(newEntry) {
+    const exists = entries.some((entry) => entry.date === newEntry.date)
+    if (exists) {
+      return false
+    }
+
+    const updatedEntries = [...entries, { ...newEntry, id: Date.now() }]
+    setEntries(updatedEntries)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedEntries))
+    setShowAddModal(false)
+    return true
+  }
+
+  function openEntry(entry) {
+    setSelectedEntry(entry)
+    setShowViewModal(true)
+  }
+
+  function closeEntry() {
+    setSelectedEntry(null)
+    setShowViewModal(false)
+  }
+
   return (
-    <main>
-      <h1>Personal Diary</h1>
-    </main>
+    <div className="min-h-screen bg-gray-100">
+      <Header onAddClick={() => setShowAddModal(true)} />
+
+      <main className="max-w-5xl mx-auto p-4">
+        <EntryList entries={entries} onEntryClick={openEntry} />
+      </main>
+
+      {showAddModal && (
+        <AddEntryModal onAdd={addEntry} onClose={() => setShowAddModal(false)} />
+      )}
+
+      {showViewModal && selectedEntry && (
+        <ViewEntryModal entry={selectedEntry} onClose={closeEntry} />
+      )}
+    </div>
   )
 }
+
+export default App
